@@ -6,9 +6,12 @@ use Intervention\Image\ImageManager;
 use Intervention\Image\Drivers\Gd\Driver;
 
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Storage;
 
 use Illuminate\Database\Eloquent\Casts\Attribute;
+
+use Throwable;
 
 trait HasProfilePhoto
 {
@@ -19,13 +22,17 @@ trait HasProfilePhoto
      */
     public function setProfilePhotoFromUrl(string $url): void
     {
-        file_put_contents($file = sys_get_temp_dir().'/'.uniqid('tmp_profile_photo_', true), file_get_contents($url));
+        try {
+            file_put_contents($file = sys_get_temp_dir().'/'.uniqid('tmp_profile_photo_', true), Http::timeout(5)->get($url)->throw()->body());
 
-        $this->updateProfilePhoto(new UploadedFile(
-            path: $file,
-            originalName: pathinfo($url)['basename'],
-            test: true // This is here to bypass the isValid() method which is invalidating this because because is not really "uploaded"
-        ));
+            $this->updateProfilePhoto(new UploadedFile(
+                path: $file,
+                originalName: pathinfo($url)['basename'],
+                test: true // This is here to bypass the isValid() method which is invalidating this because because is not really "uploaded"
+            ));
+        } catch (Throwable) {
+            //
+        }
     }
 
     /**

@@ -86,6 +86,18 @@ RateLimiter::for('login', function (Request $request) {
 });
 ```
 
+If you enable the `confirm-new-location` feature, you will also need to update the default Fortify `two-factor` rate-limiter. The new location page uses the same limiter, but stores the user in `login.confirmation.id` instead of `login.id`. With the default limiter the key is empty on that page, so all users share the same 5 attempts per minute:
+
+```php
+RateLimiter::for('two-factor', function (Request $request) {
+  $sessionKey = $request->routeIs('confirm-location.login.store')
+    ? 'login.confirmation.id'
+    : 'login.id';
+
+  return Limit::perMinute(5)->by($request->session()->get($sessionKey) ?? $request->ip());
+});
+```
+
 ## Usage
 
 ### Editing Profile Action

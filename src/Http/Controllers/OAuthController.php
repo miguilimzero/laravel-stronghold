@@ -7,9 +7,11 @@ use Illuminate\Contracts\Auth\StatefulGuard;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Routing\Controller;
+use Illuminate\Support\Str;
 use Laravel\Fortify\Events\TwoFactorAuthenticationChallenged;
 use Laravel\Fortify\TwoFactorAuthenticatable;
 use Laravel\Socialite\Facades\Socialite;
+use Laravel\Socialite\Two\InvalidStateException;
 use Miguilim\LaravelStronghold\Models\ConnectedAccount;
 use Miguilim\LaravelStronghold\Contracts\CreatesUserFromProvider;
 use Miguilim\LaravelStronghold\Contracts\CreatesConnectedAccounts;
@@ -27,7 +29,13 @@ class OAuthController extends Controller
         $this->validateProvider($provider);
 
         if ($provider === 'telegram') {
-            return response(Socialite::driver($provider)->redirect());
+            $request->session()->put('stronghold.telegram_state', $state = Str::random(40));
+
+            return response(
+                Socialite::driver($provider)
+                    ->redirectUrl(config('services.telegram.redirect').'?state='.$state)
+                    ->redirect()
+            );
         }
 
         return Socialite::driver($provider)->redirect();
@@ -41,6 +49,10 @@ class OAuthController extends Controller
         $this->validateProvider($provider);
 
         try {
+            if ($provider === 'telegram') {
+                $this->ensureTelegramState($request);
+            }
+
             $socialUser = Socialite::driver($provider)->user();
         } catch (Exception $e) {
             return redirect()->route('login')->with('error', __('Social login authentication failed. Please try again or contact support if the problem persists.'));
@@ -124,6 +136,27 @@ class OAuthController extends Controller
 
             abort(404);
         }
+    }
+
+    /**
+     * Ensure the Telegram callback belongs to a login started in this session.
+     *
+     * @throws \Laravel\Socialite\Two\InvalidStateException
+     */
+    protected function ensureTelegramState(Request $request): void
+    {
+        $expected = $request->session()->pull('stronghold.telegram_state');
+        $state = $request->query('state');
+
+        if (! is_string($expected) || ! is_string($state) || ! hash_equals($expected, $state)) {
+            throw new InvalidStateException;
+        }
+
+        if (abs(time() - (int) $request->query('auth_date')) > 600) {
+            throw new InvalidStateException;
+        }
+
+        $request->query->remove('state');
     }
 
     protected function redirectIfTwoFactorAuthenticatable(Request $request, mixed $user): ?Response

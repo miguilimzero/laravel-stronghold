@@ -26,7 +26,8 @@
     "whichbrowser/parser": "^2.1"
   },
   "require-dev": {
-    "orchestra/testbench": "^10.0|^11.0"
+    "orchestra/testbench": "^10.0|^11.0",
+    "socialiteproviders/telegram": "^4.2"
   },
   "autoload": {
     "psr-4": {

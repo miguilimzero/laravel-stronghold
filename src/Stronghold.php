@@ -125,6 +125,17 @@ class Stronghold
     }
 
     /**
+     * Delete the user's browser sessions except the current one.
+     */
+    public static function deleteOtherBrowserSessions(Authenticatable $user): void
+    {
+        DB::connection(config('session.connection'))->table(config('session.table', 'sessions'))
+            ->where('user_id', $user->getAuthIdentifier())
+            ->where('id', '!=', session()->getId())
+            ->delete();
+    }
+
+    /**
      * Get session status message converted into a human-readable sentence.
      */
     public static function getSessionStatusMessage(): ?string

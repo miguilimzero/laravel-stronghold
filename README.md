@@ -13,6 +13,7 @@ Laravel Stronghold is an extended version of Laravel Fortify that adds profile m
   - [User Traits](#user-traits)
   - [Customizing Views](#customizing-views)
   - [Custom New Location Detection](#custom-new-location-detection)
+  - [Logging Out Sessions On Password Change](#logging-out-sessions-on-password-change)
   - [Session Status Messages](#session-status-messages)
 - [License](#license)
 
@@ -216,6 +217,16 @@ use Miguilim\LaravelStronghold\Stronghold;
 Stronghold::detectNewLocationUsing(function ($request, $user) {
     return true; // true if it is a new location (default is always true)
 });
+```
+
+### Logging Out Sessions On Password Change
+
+When a user updates or resets their password, all of their other browser sessions are logged out and existing "remember me" cookies stop working. The current session stays signed in until it expires. Sessions are only removed with the `database` session driver.
+
+To turn it off, set the option in `config/stronghold.php`:
+
+```php
+'logout_sessions_on_password_change' => false,
 ```
 
 ### Session Status Messages

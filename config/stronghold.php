@@ -72,4 +72,17 @@ return [
         'code_length' => 6,
         'code_expiration' => 30, // minutes
     ],
+
+    /*
+    |--------------------------------------------------------------------------
+    | Logout Sessions On Password Change
+    |--------------------------------------------------------------------------
+    |
+    | This option controls whether the user's other browser sessions should be
+    | logged out when the password is updated or reset. The sessions are only
+    | removed when your application uses the "database" session driver.
+    |
+    */
+
+    'logout_sessions_on_password_change' => true,
 ];

@@ -142,6 +142,7 @@ Configure which features to enable in `config/stronghold.php`:
 'features' => [
     'confirm-new-location',
     'sign-in-notification',
+    'connected-account-notification',
     'socialite',
 ],
 ```
@@ -150,6 +151,8 @@ Configure which features to enable in `config/stronghold.php`:
 > The `confirm-new-location` feature is not applied when:
 > - The user has two-factor authentication (2FA) enabled
 > - The user is logging in via OAuth providers
+
+The `connected-account-notification` feature emails the user when a social account is connected to their account from the profile page.
 
 
 ### OAuth Authentication

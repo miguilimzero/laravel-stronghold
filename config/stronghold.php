@@ -43,6 +43,7 @@ return [
     'features' => [
         'confirm-new-location',
         'sign-in-notification',
+        'connected-account-notification',
         'socialite',
     ],
 

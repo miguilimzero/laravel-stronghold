@@ -63,6 +63,10 @@ class OAuthController extends Controller
 
             app(CreatesConnectedAccounts::class)->create($user, $provider, $socialUser);
 
+            if (in_array('connected-account-notification', config('stronghold.features', []))) {
+                $user->notify(new \Miguilim\LaravelStronghold\Notifications\SocialAccountConnected($request, $provider));
+            }
+
             return redirect()->route('profile.show')->with('status', Stronghold::SOCIALITE_ACCOUNT_CONNECTED);
         }
 

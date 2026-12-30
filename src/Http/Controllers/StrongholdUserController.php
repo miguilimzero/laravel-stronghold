@@ -6,7 +6,6 @@ use Illuminate\Contracts\Auth\StatefulGuard;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Routing\Controller;
-use Illuminate\Support\Facades\DB;
 use Laravel\Fortify\Contracts\FailedPasswordConfirmationResponse;
 use Miguilim\LaravelStronghold\Contracts\ProfileViewResponse;
 use Miguilim\LaravelStronghold\Contracts\DeletesUsers;
@@ -44,10 +43,7 @@ class StrongholdUserController extends Controller
 
         $guard->logoutOtherDevices($request->input('password'));
 
-        DB::connection(config('session.connection'))->table(config('session.table', 'sessions'))
-            ->where('user_id', $request->user()->getAuthIdentifier())
-            ->where('id', '!=', $request->session()->getId())
-            ->delete();
+        Stronghold::deleteOtherBrowserSessions($request->user());
 
         return back(303)->with('status', Stronghold::OTHER_BROWSER_SESSIONS_DESTROYED);
     }

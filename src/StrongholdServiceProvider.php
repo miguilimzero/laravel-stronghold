@@ -16,11 +16,15 @@ use Laravel\Fortify\{Features, Fortify};
 use Laravel\Fortify\Actions\{CanonicalizeUsername, EnsureLoginIsNotThrottled, PrepareAuthenticatedSession};
 use Laravel\Fortify\Actions\RedirectIfTwoFactorAuthenticatable;
 use Laravel\Fortify\Actions\AttemptToAuthenticate;
+use Laravel\Fortify\Events\PasswordUpdatedViaController;
 
+use Illuminate\Auth\Events\PasswordReset;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\ServiceProvider;
 use Miguilim\LaravelStronghold\Console\Commands\InstallCommand;
+use Miguilim\LaravelStronghold\Listeners\LogoutOtherBrowserSessions;
 
 
 class StrongholdServiceProvider extends ServiceProvider
@@ -42,6 +46,7 @@ class StrongholdServiceProvider extends ServiceProvider
         $this->configurePublishing();
         $this->configureCommands();
         $this->configureRoutes();
+        $this->configureListeners();
 
         // Bind extra fortify provider...
         $this->fortifyServiceProviderBoot();
@@ -99,7 +104,13 @@ class StrongholdServiceProvider extends ServiceProvider
         }
     }
 
-
+    /**
+     * Configure the event listeners offered by the package.
+     */
+    protected function configureListeners(): void
+    {
+        Event::listen([PasswordReset::class, PasswordUpdatedViaController::class], LogoutOtherBrowserSessions::class);
+    }
 
     /**
      * Fortify service provider boot.

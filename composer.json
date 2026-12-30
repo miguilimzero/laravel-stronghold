@@ -25,9 +25,22 @@
     "intervention/image": "^3.11",
     "whichbrowser/parser": "^2.1"
   },
+  "require-dev": {
+    "orchestra/testbench": "^10.0|^11.0"
+  },
   "autoload": {
     "psr-4": {
       "Miguilim\\LaravelStronghold\\": "src/"
+    }
+  },
+  "autoload-dev": {
+    "psr-4": {
+      "Miguilim\\LaravelStronghold\\Tests\\": "tests/",
+      "App\\Models\\": "tests/Models/",
+      "App\\Actions\\Fortify\\": [
+        "stubs/Actions/",
+        "vendor/laravel/fortify/stubs/"
+      ]
     }
   },
   "extra": {

@@ -146,6 +146,9 @@ Configure which features to enable in `config/stronghold.php`:
     'sign-in-notification',
     'connected-account-notification',
     'password-changed-notification',
+    'email-changed-notification',
+    'two-factor-disabled-notification',
+    'password-set-notification',
     'socialite',
 ],
 ```
@@ -158,6 +161,12 @@ Configure which features to enable in `config/stronghold.php`:
 The `connected-account-notification` feature emails the user when a social account is connected to their account from the profile page.
 
 The `password-changed-notification` feature emails the user when their password is updated or reset. It needs the `password.request` route, which Fortify only registers when its `resetPasswords` feature and `views` option are enabled.
+
+The `email-changed-notification` feature emails the old address when the user's email is changed through Fortify's profile information route.
+
+The `two-factor-disabled-notification` feature emails the user when two factor authentication is turned off. It needs the `profile.show` route, which is only registered when Fortify's `views` option is enabled.
+
+The `password-set-notification` feature emails the user when a password is set on an account that had none. It needs the `password.request` route, which Fortify only registers when its `resetPasswords` feature and `views` option are enabled.
 
 
 ### OAuth Authentication

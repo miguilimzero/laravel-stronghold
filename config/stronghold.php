@@ -45,6 +45,9 @@ return [
         'sign-in-notification',
         'connected-account-notification',
         'password-changed-notification',
+        'email-changed-notification',
+        'two-factor-disabled-notification',
+        'password-set-notification',
         'socialite',
     ],
 

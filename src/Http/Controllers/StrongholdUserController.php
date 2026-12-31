@@ -11,6 +11,7 @@ use Miguilim\LaravelStronghold\Contracts\ProfileViewResponse;
 use Miguilim\LaravelStronghold\Contracts\DeletesUsers;
 use Miguilim\LaravelStronghold\Contracts\SetsUserPasswords;
 use Miguilim\LaravelStronghold\Models\ConnectedAccount;
+use Miguilim\LaravelStronghold\Notifications\PasswordSet;
 use Miguilim\LaravelStronghold\Stronghold;
 use Laravel\Fortify\Actions\ConfirmPassword;
 
@@ -103,6 +104,10 @@ class StrongholdUserController extends Controller
         }
 
         app(SetsUserPasswords::class)->set($user, $request->all());
+
+        if (in_array('password-set-notification', config('stronghold.features', []))) {
+            $user->notify(new PasswordSet($request));
+        }
 
         return back(303)->with('status', Stronghold::PASSWORD_SET);
     }

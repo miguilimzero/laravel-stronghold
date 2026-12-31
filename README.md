@@ -15,6 +15,7 @@ Laravel Stronghold is an extended version of Laravel Fortify that adds profile m
   - [Custom New Location Detection](#custom-new-location-detection)
   - [Checking Profile Photos](#checking-profile-photos)
   - [Logging Out Sessions On Password Change](#logging-out-sessions-on-password-change)
+  - [Sending Emails](#sending-emails)
   - [Session Status Messages](#session-status-messages)
 - [License](#license)
 
@@ -146,6 +147,9 @@ Configure which features to enable in `config/stronghold.php`:
     'sign-in-notification',
     'connected-account-notification',
     'password-changed-notification',
+    'email-changed-notification',
+    'two-factor-disabled-notification',
+    'password-set-notification',
     'socialite',
 ],
 ```
@@ -158,6 +162,12 @@ Configure which features to enable in `config/stronghold.php`:
 The `connected-account-notification` feature emails the user when a social account is connected to their account from the profile page.
 
 The `password-changed-notification` feature emails the user when their password is updated or reset. It needs the `password.request` route, which Fortify only registers when its `resetPasswords` feature and `views` option are enabled.
+
+The `email-changed-notification` feature emails the old address when the user's email is changed through Fortify's profile information route.
+
+The `two-factor-disabled-notification` feature emails the user when two factor authentication is turned off. It needs the `profile.show` route, which is only registered when Fortify's `views` option is enabled.
+
+The `password-set-notification` feature emails the user when a password is set on an account that had none. It needs the `password.request` route, which Fortify only registers when its `resetPasswords` feature and `views` option are enabled.
 
 
 ### OAuth Authentication
@@ -246,6 +256,18 @@ To turn it off, set the option in `config/stronghold.php`:
 ```php
 'logout_sessions_on_password_change' => false,
 ```
+
+### Sending Emails
+
+Stronghold's emails are queued on your application's default queue connection (`QUEUE_CONNECTION`). With `sync` they are sent instantly, so the page fails when the email fails. A connection that needs a queue worker, like `database`, sends nothing until a worker runs.
+
+To use another connection only for these emails, set it in `config/stronghold.php`:
+
+```php
+'notifications_connection' => 'deferred',
+```
+
+Laravel's `deferred` connection (12.35 or newer) sends them after the response and needs no queue worker, and a failed email is only logged. If your application defines its own global middleware list, keep `InvokeDeferredCallbacks` in it, or these emails are never sent.
 
 ### Session Status Messages
 

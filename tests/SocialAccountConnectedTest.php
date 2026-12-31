@@ -8,6 +8,7 @@ use Laravel\Socialite\Facades\Socialite;
 use Laravel\Socialite\Two\User as SocialiteUser;
 use Miguilim\LaravelStronghold\Notifications\SocialAccountConnected;
 use Miguilim\LaravelStronghold\Stronghold;
+use Symfony\Component\Mailer\Exception\TransportException;
 
 class SocialAccountConnectedTest extends TestCase
 {
@@ -44,6 +45,19 @@ class SocialAccountConnectedTest extends TestCase
 
             return true;
         });
+    }
+
+    public function test_an_account_is_connected_when_the_mail_fails(): void
+    {
+        Notification::shouldReceive('send')->once()->andThrow(new TransportException('Connection refused'));
+
+        $this->actingAs($user = $this->createUser());
+
+        $this->get('/oauth/github/callback')
+            ->assertRedirect('/user/profile')
+            ->assertSessionHas('status', Stronghold::SOCIALITE_ACCOUNT_CONNECTED);
+
+        $this->assertNotNull($user->getConnectedAccount('github'));
     }
 
     public function test_the_user_is_not_notified_when_the_feature_is_disabled(): void

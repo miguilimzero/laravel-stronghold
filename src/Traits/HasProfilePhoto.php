@@ -8,9 +8,11 @@ use Intervention\Image\Drivers\Gd\Driver;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Validation\ValidationException;
 
 use Illuminate\Database\Eloquent\Casts\Attribute;
 
+use Miguilim\LaravelStronghold\Stronghold;
 use Throwable;
 
 trait HasProfilePhoto
@@ -40,6 +42,12 @@ trait HasProfilePhoto
      */
     public function updateProfilePhoto(UploadedFile $photo): void
     {
+        if (! Stronghold::acceptsProfilePhoto($photo, $this)) {
+            throw ValidationException::withMessages([
+                'photo' => __('This photo is not allowed. Please choose another one.'),
+            ])->errorBag('updateProfileInformation');
+        }
+
         $this->processProfilePhoto($photo);
 
         tap($this->profile_photo_path, function ($previous) use ($photo) {

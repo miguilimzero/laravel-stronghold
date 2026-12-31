@@ -11,6 +11,7 @@ use Miguilim\LaravelStronghold\Contracts\ProfileViewResponse;
 use Symfony\Component\HttpFoundation\Response;
 use Illuminate\Contracts\Auth\Authenticatable;
 use Illuminate\Http\Request;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
 use Laravel\Fortify\Features;
 use Carbon\Carbon;
@@ -29,6 +30,13 @@ class Stronghold
      * @var Closure(Request $request, Authenticatable $user): bool|null
      */
     public static ?Closure $detectNewLocationCallback = null;
+
+    /**
+     * The callback that determines if a profile photo can be used.
+     *
+     * @var Closure(UploadedFile $photo, Authenticatable $user): bool|null
+     */
+    public static ?Closure $checkProfilePhotoCallback = null;
 
     /**
      * Specify which view should be used as the profile view.
@@ -121,6 +129,28 @@ class Stronghold
         }
 
         // Default behavior - always require confirmation
+        return true;
+    }
+
+    /**
+     * Set the callback that determines if a profile photo can be used.
+     *
+     * @param  Closure(UploadedFile $photo, Authenticatable $user): bool  $callback
+     */
+    public static function checkProfilePhotosUsing(Closure $callback): void
+    {
+        static::$checkProfilePhotoCallback = $callback;
+    }
+
+    /**
+     * Determine if a profile photo can be used.
+     */
+    public static function acceptsProfilePhoto(UploadedFile $photo, Authenticatable $user): bool
+    {
+        if (static::$checkProfilePhotoCallback) {
+            return call_user_func(static::$checkProfilePhotoCallback, $photo, $user);
+        }
+
         return true;
     }
 

@@ -150,8 +150,34 @@ class QueuedNotificationsTest extends TestCase
         $this->assertReportedFailures(2);
     }
 
-    public function test_the_email_is_sent_after_the_response(): void
+    public function test_the_email_is_sent_instantly_on_the_sync_connection(): void
     {
+        config(['queue.default' => 'sync']);
+
+        Event::listen(RequestHandled::class, function () use (&$sentBeforeTheResponse) {
+            $sentBeforeTheResponse = $this->mails()->count();
+        });
+
+        $this->updatePassword()->assertSessionHas('status', Fortify::PASSWORD_UPDATED);
+
+        $this->assertSame(1, $sentBeforeTheResponse);
+        $this->assertCount(1, $this->mails());
+    }
+
+    public function test_the_default_connection_is_used_by_default(): void
+    {
+        config(['queue.default' => 'database']);
+
+        $this->updatePassword()->assertSessionHas('status', Fortify::PASSWORD_UPDATED);
+
+        $this->assertSame(1, DB::table('jobs')->count());
+        $this->assertCount(0, $this->mails());
+    }
+
+    public function test_the_deferred_email_is_sent_after_the_response(): void
+    {
+        config(['stronghold.notifications_connection' => 'deferred']);
+
         Event::listen(RequestHandled::class, function () use (&$sentBeforeTheResponse) {
             $sentBeforeTheResponse = $this->mails()->count();
         });
@@ -164,26 +190,13 @@ class QueuedNotificationsTest extends TestCase
 
     public function test_the_connection_of_every_notification_can_be_configured(): void
     {
-        $this->assertConnections('deferred');
+        $this->assertConnections(null);
 
         config(['stronghold.notifications_connection' => 'database']);
         $this->assertConnections('database');
 
-        config(['stronghold.notifications_connection' => null]);
-        $this->assertConnections(null);
-
         config(['stronghold' => Arr::except(config('stronghold'), 'notifications_connection')]);
-        $this->assertConnections('deferred');
-    }
-
-    public function test_null_uses_the_default_connection(): void
-    {
-        config(['queue.default' => 'database', 'stronghold.notifications_connection' => null]);
-
-        $this->user->notify(new SignInDetected($this->createRequest()));
-
-        $this->assertSame(1, DB::table('jobs')->count());
-        $this->assertCount(0, $this->mails());
+        $this->assertConnections(null);
     }
 
     public function test_every_notification_keeps_the_request_details_when_serialized(): void
@@ -247,6 +260,8 @@ class QueuedNotificationsTest extends TestCase
 
     protected function failEmails(): void
     {
+        config(['stronghold.notifications_connection' => 'deferred']);
+
         Mail::extend('failing', fn () => new class extends AbstractTransport
         {
             protected function doSend(SentMessage $message): void

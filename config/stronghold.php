@@ -95,11 +95,11 @@ return [
     | Notifications Connection
     |--------------------------------------------------------------------------
     |
-    | This option controls the queue connection for Stronghold's emails. The
-    | "deferred" connection sends them after the response and needs no queue
-    | worker. Set it to null to use your application's default connection.
+    | This option controls the queue connection for Stronghold's emails. When
+    | null, your application's default connection is used. The "deferred"
+    | connection sends them after the response and needs no queue worker.
     |
     */
 
-    'notifications_connection' => 'deferred',
+    'notifications_connection' => null,
 ];

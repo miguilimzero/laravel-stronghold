@@ -7,7 +7,6 @@ use App\Actions\Fortify\UpdateUserPassword;
 use App\Models\User;
 use Illuminate\Auth\Events\PasswordReset;
 use Illuminate\Support\Collection;
-use Illuminate\Support\Defer\DeferredCallbackCollection;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Password;
 use Illuminate\Testing\TestResponse;
@@ -56,7 +55,6 @@ class PasswordChangedNotificationTest extends TestCase
         request()->headers->remove('User-Agent');
 
         event(new PasswordReset($this->user));
-        app(DeferredCallbackCollection::class)->invoke();
 
         $this->assertCount(1, $this->mails());
     }
@@ -75,7 +73,6 @@ class PasswordChangedNotificationTest extends TestCase
         $this->updatePassword()->assertSessionHas('status', Fortify::PASSWORD_UPDATED);
 
         event(new PasswordReset($this->user));
-        app(DeferredCallbackCollection::class)->invoke();
 
         $this->assertCount(0, $this->mails());
     }

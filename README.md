@@ -259,15 +259,15 @@ To turn it off, set the option in `config/stronghold.php`:
 
 ### Sending Emails
 
-Stronghold's emails are queued on Laravel's `deferred` connection, so they are sent after the response and a failed one is logged instead of breaking the page. If your application defines its own global middleware list, keep `InvokeDeferredCallbacks` in it, or these emails are never sent.
+Stronghold's emails are queued on your application's default queue connection (`QUEUE_CONNECTION`). With `sync` they are sent instantly, so the page fails when the email fails. A connection that needs a queue worker, like `database`, sends nothing until a worker runs.
 
-To use another connection, set the option in `config/stronghold.php`, or set it to `null` to use your application's default connection:
+To use another connection only for these emails, set it in `config/stronghold.php`:
 
 ```php
-'notifications_connection' => 'database',
+'notifications_connection' => 'deferred',
 ```
 
-A connection that needs a queue worker, like `database`, sends nothing until a worker runs.
+Laravel's `deferred` connection (12.35 or newer) sends them after the response and needs no queue worker, and a failed email is only logged. If your application defines its own global middleware list, keep `InvokeDeferredCallbacks` in it, or these emails are never sent.
 
 ### Session Status Messages
 

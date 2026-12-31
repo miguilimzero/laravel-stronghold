@@ -27,7 +27,7 @@ abstract class AccountNotification extends Notification implements ShouldQueue
         $this->userAgent = (new \WhichBrowser\Parser($request->userAgent()))->toString();
         $this->date = (string) now();
 
-        $this->onConnection(config('stronghold.notifications_connection', 'deferred'));
+        $this->onConnection(config('stronghold.notifications_connection'));
     }
 
     /**

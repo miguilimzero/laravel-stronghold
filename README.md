@@ -15,6 +15,7 @@ Laravel Stronghold is an extended version of Laravel Fortify that adds profile m
   - [Custom New Location Detection](#custom-new-location-detection)
   - [Checking Profile Photos](#checking-profile-photos)
   - [Logging Out Sessions On Password Change](#logging-out-sessions-on-password-change)
+  - [Sending Emails](#sending-emails)
   - [Session Status Messages](#session-status-messages)
 - [License](#license)
 
@@ -255,6 +256,18 @@ To turn it off, set the option in `config/stronghold.php`:
 ```php
 'logout_sessions_on_password_change' => false,
 ```
+
+### Sending Emails
+
+Stronghold's emails are queued on Laravel's `deferred` connection, so they are sent after the response and a failed one is logged instead of breaking the page. If your application defines its own global middleware list, keep `InvokeDeferredCallbacks` in it, or these emails are never sent.
+
+To use another connection, set the option in `config/stronghold.php`, or set it to `null` to use your application's default connection:
+
+```php
+'notifications_connection' => 'database',
+```
+
+A connection that needs a queue worker, like `database`, sends nothing until a worker runs.
 
 ### Session Status Messages
 

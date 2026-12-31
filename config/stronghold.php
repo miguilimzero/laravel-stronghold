@@ -89,4 +89,17 @@ return [
     */
 
     'logout_sessions_on_password_change' => true,
+
+    /*
+    |--------------------------------------------------------------------------
+    | Notifications Connection
+    |--------------------------------------------------------------------------
+    |
+    | This option controls the queue connection for Stronghold's emails. The
+    | "deferred" connection sends them after the response and needs no queue
+    | worker. Set it to null to use your application's default connection.
+    |
+    */
+
+    'notifications_connection' => 'deferred',
 ];

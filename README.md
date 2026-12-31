@@ -144,6 +144,7 @@ Configure which features to enable in `config/stronghold.php`:
     'confirm-new-location',
     'sign-in-notification',
     'connected-account-notification',
+    'password-changed-notification',
     'socialite',
 ],
 ```
@@ -154,6 +155,8 @@ Configure which features to enable in `config/stronghold.php`:
 > - The user is logging in via OAuth providers
 
 The `connected-account-notification` feature emails the user when a social account is connected to their account from the profile page.
+
+The `password-changed-notification` feature emails the user when their password is updated or reset. It needs the `password.request` route, which Fortify only registers when its `resetPasswords` feature and `views` option are enabled.
 
 
 ### OAuth Authentication

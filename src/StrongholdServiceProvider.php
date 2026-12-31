@@ -25,6 +25,7 @@ use Illuminate\Support\Facades\Route;
 use Illuminate\Support\ServiceProvider;
 use Miguilim\LaravelStronghold\Console\Commands\InstallCommand;
 use Miguilim\LaravelStronghold\Listeners\LogoutOtherBrowserSessions;
+use Miguilim\LaravelStronghold\Listeners\SendPasswordChangedNotification;
 
 
 class StrongholdServiceProvider extends ServiceProvider
@@ -110,6 +111,7 @@ class StrongholdServiceProvider extends ServiceProvider
     protected function configureListeners(): void
     {
         Event::listen([PasswordReset::class, PasswordUpdatedViaController::class], LogoutOtherBrowserSessions::class);
+        Event::listen([PasswordReset::class, PasswordUpdatedViaController::class], SendPasswordChangedNotification::class);
     }
 
     /**

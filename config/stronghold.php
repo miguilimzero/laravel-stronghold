@@ -44,6 +44,7 @@ return [
         'confirm-new-location',
         'sign-in-notification',
         'connected-account-notification',
+        'password-changed-notification',
         'socialite',
     ],
 

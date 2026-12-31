@@ -6,8 +6,6 @@ use Illuminate\Auth\Events\PasswordReset;
 use Laravel\Fortify\Events\PasswordUpdatedViaController;
 use Miguilim\LaravelStronghold\Notifications\PasswordChanged;
 
-use function Illuminate\Support\defer;
-
 class SendPasswordChangedNotification
 {
     /**
@@ -19,8 +17,6 @@ class SendPasswordChangedNotification
             return;
         }
 
-        $notification = new PasswordChanged(request());
-
-        defer(fn () => $event->user->notify($notification), always: true);
+        $event->user->notify(new PasswordChanged(request()));
     }
 }

@@ -2,7 +2,6 @@
 
 namespace Miguilim\LaravelStronghold\Notifications;
 
-use Carbon\CarbonInterface;
 use Illuminate\Bus\Queueable;
 use Illuminate\Http\Request;
 use Illuminate\Notifications\Messages\MailMessage;
@@ -12,14 +11,11 @@ class PasswordChanged extends Notification
 {
     use Queueable;
 
-    protected CarbonInterface $date;
-
     /**
      * Create a new notification instance.
      */
     public function __construct(protected Request $request)
     {
-        $this->date = now();
     }
 
     /**
@@ -45,7 +41,7 @@ class PasswordChanged extends Notification
     {
         $ipAddress = $this->request->ip();
         $userAgent = new \WhichBrowser\Parser($this->request->userAgent());
-        $currentDate = '**' . $this->date . '**';
+        $currentDate = '**' . now() . '**';
 
         return (new MailMessage())
             ->subject(__('Your Password Was Changed'))

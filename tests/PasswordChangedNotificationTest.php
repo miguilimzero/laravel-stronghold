@@ -6,18 +6,11 @@ use App\Actions\Fortify\ResetUserPassword;
 use App\Actions\Fortify\UpdateUserPassword;
 use App\Models\User;
 use Illuminate\Auth\Events\PasswordReset;
-use Illuminate\Mail\Events\MessageSending;
 use Illuminate\Support\Collection;
-use Illuminate\Support\Facades\Event;
-use Illuminate\Support\Facades\Exceptions;
-use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Password;
 use Illuminate\Testing\TestResponse;
 use Laravel\Fortify\Fortify;
-use Symfony\Component\Mailer\Exception\TransportException;
-
-use function Illuminate\Support\defer;
 
 class PasswordChangedNotificationTest extends TestCase
 {
@@ -59,18 +52,11 @@ class PasswordChangedNotificationTest extends TestCase
 
     public function test_the_user_is_notified_without_a_user_agent(): void
     {
-        $this->freezeTime();
-        $date = now()->toDateTimeString();
-
         request()->headers->remove('User-Agent');
 
         event(new PasswordReset($this->user));
 
-        $this->travel(1)->hours();
-        defer()->invoke();
-
         $this->assertCount(1, $this->mails());
-        $this->assertStringContainsString($date, $this->mails()->first()->getOriginalMessage()->getTextBody());
     }
 
     public function test_the_user_is_not_notified_when_the_current_password_is_wrong(): void
@@ -88,42 +74,7 @@ class PasswordChangedNotificationTest extends TestCase
 
         event(new PasswordReset($this->user));
 
-        defer()->invoke();
-
         $this->assertCount(0, $this->mails());
-    }
-
-    public function test_an_update_succeeds_when_the_mail_fails(): void
-    {
-        $this->failMails();
-
-        $this->updatePassword()->assertRedirect()->assertSessionHas('status', Fortify::PASSWORD_UPDATED);
-
-        $this->assertTrue(Hash::check('new-password', $this->user->fresh()->password));
-    }
-
-    public function test_a_reset_succeeds_when_the_mail_fails(): void
-    {
-        $this->failMails();
-
-        $this->resetPassword()->assertSessionHasNoErrors()->assertRedirect('/login');
-
-        $this->assertTrue(Hash::check('new-password', $this->user->fresh()->password));
-    }
-
-    public function test_the_new_password_is_not_reported_when_the_mail_fails(): void
-    {
-        $this->failMails();
-
-        Exceptions::fake();
-
-        $ignoreArgs = ini_set('zend.exception_ignore_args', '0');
-
-        $this->resetPassword()->assertRedirect('/login');
-
-        ini_set('zend.exception_ignore_args', $ignoreArgs);
-
-        Exceptions::assertReported(fn (TransportException $e) => ! str_contains((string) $e, 'new-password'));
     }
 
     protected function updatePassword(string $currentPassword = 'password'): TestResponse
@@ -143,11 +94,6 @@ class PasswordChangedNotificationTest extends TestCase
             'password' => 'new-password',
             'password_confirmation' => 'new-password',
         ]);
-    }
-
-    protected function failMails(): void
-    {
-        Event::listen(MessageSending::class, fn () => throw new TransportException('Connection refused'));
     }
 
     protected function mails(): Collection

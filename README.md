@@ -13,6 +13,7 @@ Laravel Stronghold is an extended version of Laravel Fortify that adds profile m
   - [User Traits](#user-traits)
   - [Customizing Views](#customizing-views)
   - [Custom New Location Detection](#custom-new-location-detection)
+  - [Checking Profile Photos](#checking-profile-photos)
   - [Logging Out Sessions On Password Change](#logging-out-sessions-on-password-change)
   - [Session Status Messages](#session-status-messages)
 - [License](#license)
@@ -221,6 +222,20 @@ Stronghold::detectNewLocationUsing(function ($request, $user) {
     return true; // true if it is a new location (default is always true)
 });
 ```
+
+### Checking Profile Photos
+
+Define custom logic for checking profile photos before they are saved:
+
+```php
+use Miguilim\LaravelStronghold\Stronghold;
+
+Stronghold::checkProfilePhotosUsing(function ($photo, $user) {
+    return PhotoModerator::isSafe($photo);
+});
+```
+
+Return `false` to refuse the photo. It runs while the user waits, so set a short timeout and decide what to return when your service is down. Animated GIFs keep all of their frames, so check more than the first one. In `UpdateUserProfileInformation`, call `updateProfilePhoto()` before saving the other fields, so a refused photo leaves nothing half saved.
 
 ### Logging Out Sessions On Password Change
 
